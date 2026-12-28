@@ -84,7 +84,7 @@
 </div></section>
 <section class="center"><div class="panel preview-panel"><div class="preview-head"><div><strong>Prévia do vídeo</strong><div class="subtle" id="previewLabel">Visualização da cena selecionada</div></div><div class="preview-actions"><button class="tiny" id="prev">←</button><button class="tiny" id="play">▶</button><button class="tiny" id="next" title="Próxima cena">→</button><button class="tiny output-toggle active" id="slideOutput" aria-pressed="true" title="Mostrar ou tirar somente a letra">Slide: ON</button><button class="tiny output-toggle active" id="backgroundOutput" aria-pressed="true" title="Mostrar ou tirar somente o fundo">Fundo: ON</button><button class="tiny" id="fullscreen" title="Tela cheia">⛶</button></div></div><div class="screen-wrap"><div class="screen bg-rings" id="screen" data-bg="rings" data-motion="normal"><div class="anim"><i class="ambient-orb orb-one"></i><i class="ambient-orb orb-two"></i><i class="ambient-grid"></i></div><div class="shade" id="shade"></div><div class="lyric" id="lyric">Sua letra aparecerá aqui</div></div></div><div class="preview-foot"><span id="timeLabel">00:00 / 00:00</span><span>16:9 · Prévia animada</span></div></div>
 <div class="panel timeline"><div class="timeline-head"><strong>Linha do tempo</strong><span class="subtle" id="sceneCount">0 cenas</span></div><div class="timeline-tools"><label>Transição entre cenas <select id="sceneTransition"><option value="fade">Fade suave</option><option value="cut">Corte direto</option></select></label><span class="subtle">Arraste os cartões para reordenar · ajuste a duração em cada cartão</span></div><div class="clips" id="clips"><div class="empty">Gere cenas para montar sua linha do tempo.</div></div></div></section>
-<section class="panel right"><div class="tabs"><button class="tab active" data-panel="theme"><span>✧</span>Tema</button><button class="tab" data-panel="background"><span>▧</span>Fundo</button><button class="tab" data-panel="text"><span>Aa</span>Texto</button><button class="tab" data-panel="church"><span>⌂</span>Igreja</button></div>
+<section class="panel right"><div class="tabs" style="grid-template-columns:repeat(5,minmax(0,1fr))"><button class="tab active" data-panel="theme"><span>✧</span>Tema</button><button class="tab" data-panel="background"><span>▧</span>Fundo</button><button class="tab" data-panel="text"><span>Aa</span>Texto</button><button class="tab" data-panel="chorus"><span>♫</span>Refrão</button><button class="tab" data-panel="church"><span>⌂</span>Igreja</button></div>
 <div class="right-content active" id="panel-theme"><div class="section-title">Temas e composições</div><p class="section-desc">Cada tema combina fundo, tipografia, cor e animação da letra. Para ajustar fonte, tamanho, cores e efeitos, abra a aba Texto (Aa).</p><button class="btn full" id="goTextPanel" type="button">Aa · Personalizar letras</button><label class="check"><input type="checkbox" id="themeAllScenes"> Aplicar tema em todas as cenas</label><button class="btn orange full" id="surprise">✦ Surpreenda-me</button><input class="field" id="themeSearch" placeholder="Buscar tema..." style="margin-top:10px"><div class="filter-row"><button class="filter active">Todos</button><button class="filter">Escuros</button><button class="filter">Claros</button><button class="filter">Azuis</button><button class="filter">Quentes</button></div><div class="theme-grid" id="themes"></div></div>
 <div class="right-content" id="panel-background"><div class="section-title">Fundos em movimento</div><p class="section-desc">Composições abstratas animadas, com movimento lento e contínuo para manter a letra em destaque.</p><div class="theme-grid" id="backgrounds"></div><label class="label">SEU PRÓPRIO FUNDO</label><input class="field" type="file" id="backgroundFile" accept="image/*,video/*"><label class="label">ESCURECER FUNDO <b id="darkVal">35%</b></label><input class="range" id="darken" type="range" min="0" max="90" value="35"><label class="label">COR DE FUNDO</label><input class="field" type="color" id="bgColor" value="#111827" style="height:40px;padding:4px"><label class="label">ESTILO DE MOVIMENTO</label><select class="field" id="movement"><option value="normal">Movimento suave</option><option value="slow">Movimento lento</option><option value="off">Parado</option></select><button class="btn full" id="removeBg" style="margin-top:12px">Remover mídia enviada</button></div>
 <div class="right-content" id="panel-text">
@@ -109,6 +109,7 @@
 <label class="label">VELOCIDADE <b id="animSpeedVal">0.8</b> s</label><input class="range" id="animSpeed" type="range" min="2" max="25" value="8">
 <label class="label">INTERVALO ENTRE PALAVRAS <b id="animGapVal">0.12</b> s</label><input class="range" id="animGap" type="range" min="0" max="50" value="12"></div>
 </div>
+<div class="right-content" id="panel-chorus"><div class="section-title">Gerenciar refrões</div><p class="section-desc">Revise as sugestões, edite o texto de cada linha e escolha o que ficará destacado na prévia e nas cenas. A detecção automática procura linhas repetidas; você também pode adicionar uma linha manualmente.</p><div class="row"><button class="btn full" id="refreshChorus" type="button">↻ Detectar novamente</button><button class="btn full" id="clearChorus" type="button">Limpar destaques</button></div><div id="chorusManagerList" style="margin-top:12px"></div><div class="divider"></div><label class="label">ADICIONAR LINHA AO REFRÃO</label><input class="field" id="manualChorusLine" placeholder="Digite uma linha exata da letra"><button class="btn orange full" id="addChorusLine" type="button" style="margin-top:7px">＋ Adicionar e destacar</button><div class="muted-note" id="chorusManagerStatus">Detecte os refrões para começar a editar.</div></div>
 <div class="right-content" id="panel-church"><div class="section-title">Identidade da igreja</div><p class="section-desc">Guarde as versões da logo e defina o visual padrão das apresentações.</p><label class="label">LOGO CLARA</label><input class="field" type="file" id="logoLight" accept="image/*"><label class="label">LOGO ESCURA</label><input class="field" type="file" id="logoDark" accept="image/*"><label class="label">POSIÇÃO DA LOGO</label><select class="field" id="logoPosition"><option>Superior direito</option><option>Superior esquerdo</option><option>Inferior direito</option><option>Inferior esquerdo</option><option>Centro inferior</option></select><label class="label">VISUAL PADRÃO</label><select class="field" id="defaultTheme"><option>Automático</option><option>Escuro</option><option>Claro</option><option>Azul</option></select><button class="btn orange full" id="saveChurch" style="margin-top:13px">Salvar identidade</button></div>
 </section></main>
 <footer class="guide" id="tutorial"><div class="guide-inner"><div class="guide-kicker">GUIA DO PAZ SLIDES STUDIO</div><h2>Como usar o editor</h2><p class="guide-intro">Um passo a passo para preparar letras, personalizar a projeção e controlar o que aparece na tela durante o culto.</p><div class="guide-grid">
@@ -310,18 +311,37 @@ function findRepeatedChorusLines(value){
  const counts=new Map();lines.forEach(line=>{const key=normalizeChorusLine(line);counts.set(key,(counts.get(key)||0)+1)});
  return new Set([...counts.entries()].filter(([,count])=>count>=2).map(([key])=>key));
 }
-function applyChorusDetection(source){
- detectedChorusLines=findRepeatedChorusLines(source);
- const info=$('chorusInfo');
- if(detectedChorusLines.size){
-  if(info)info.textContent='Refrão provável: '+detectedChorusLines.size+' linha(s) repetida(s) identificada(s). As linhas foram destacadas em azul; confira antes de gerar.';
-  setStatus('Refrão provável identificado');
- }else{
-  if(info)info.textContent='Não encontrei linhas completas repetidas. A música pode ter variações no refrão ou a letra pode estar incompleta.';
-  setStatus('Refrão não identificado com segurança');
- }
- paint();
+let chorusCandidates=[];
+function renderChorusManager(){
+ const box=$('chorusManagerList');if(!box)return;box.innerHTML='';
+ if(!chorusCandidates.length){box.innerHTML='<div class="empty">Nenhuma linha candidata. Clique em “Detectar novamente” ou adicione uma linha manualmente.</div>';return}
+ chorusCandidates.forEach((item,index)=>{
+  const row=document.createElement('div');row.className='control-group';row.style.margin='8px 0';
+  const top=document.createElement('label');top.className='check';top.style.margin='0 0 8px';
+  const check=document.createElement('input');check.type='checkbox';check.checked=detectedChorusLines.has(normalizeChorusLine(item.text));
+  check.onchange=()=>{const key=normalizeChorusLine(item.text);if(check.checked)detectedChorusLines.add(key);else detectedChorusLines.delete(key);paint();updateChorusManagerStatus()};
+  const label=document.createElement('b');label.textContent='Linha '+(index+1)+' · '+item.count+' ocorrência(s)';top.append(check,label);
+  const edit=document.createElement('textarea');edit.className='field';edit.rows=2;edit.value=item.text;edit.placeholder='Edite a linha do refrão';edit.onchange=()=>{const oldKey=normalizeChorusLine(item.text),wasActive=detectedChorusLines.has(oldKey);if(wasActive)detectedChorusLines.delete(oldKey);item.text=edit.value.trim();if(wasActive&&item.text)detectedChorusLines.add(normalizeChorusLine(item.text));paint();renderChorusManager()};
+  const actions=document.createElement('div');actions.className='row';actions.style.marginTop='7px';
+  const highlight=document.createElement('button');highlight.className='btn';highlight.type='button';highlight.textContent=check.checked?'✓ Destacado':'Destacar';highlight.onclick=()=>{detectedChorusLines.add(normalizeChorusLine(item.text));paint();renderChorusManager();updateChorusManagerStatus()};
+  const remove=document.createElement('button');remove.className='btn';remove.type='button';remove.textContent='Remover';remove.onclick=()=>{detectedChorusLines.delete(normalizeChorusLine(item.text));chorusCandidates.splice(index,1);paint();renderChorusManager();updateChorusManagerStatus()};
+  actions.append(highlight,remove);row.append(top,edit,actions);box.append(row);
+ });
 }
+function updateChorusManagerStatus(){const el=$('chorusManagerStatus');if(el)el.textContent=detectedChorusLines.size+' linha(s) destacada(s). As alterações aparecem na prévia.'}
+function applyChorusDetection(source){
+ const lines=String(source||'').replace(/\\r/g,'').split('\\n').map(x=>x.trim()).filter(x=>normalizeChorusLine(x).split(' ').length>=3),counts=new Map(),original=new Map();
+ lines.forEach(line=>{const key=normalizeChorusLine(line);counts.set(key,(counts.get(key)||0)+1);if(!original.has(key))original.set(key,line)});
+ chorusCandidates=[...counts.entries()].filter(([,count])=>count>=2).map(([key,count])=>({text:original.get(key),count}));
+ detectedChorusLines=new Set(chorusCandidates.map(x=>normalizeChorusLine(x.text)));
+ const info=$('chorusInfo');
+ if(detectedChorusLines.size){if(info)info.textContent='Refrão provável: '+detectedChorusLines.size+' linha(s) repetida(s). Abra a aba Refrão para editar e escolher os destaques.';setStatus('Refrão provável identificado');}
+ else{if(info)info.textContent='Não encontrei linhas completas repetidas. Você pode adicionar manualmente as linhas na aba Refrão.';setStatus('Refrão não identificado com segurança');}
+ renderChorusManager();updateChorusManagerStatus();paint();
+}
+$('refreshChorus')?.addEventListener('click',()=>{if(!$('lyrics').value.trim()){setStatus('Importe ou cole a letra primeiro');return}applyChorusDetection($('lyrics').value)});
+$('clearChorus')?.addEventListener('click',()=>{detectedChorusLines.clear();paint();renderChorusManager();updateChorusManagerStatus()});
+$('addChorusLine')?.addEventListener('click',()=>{const value=$('manualChorusLine').value.trim(),key=normalizeChorusLine(value);if(!value||!key){$('manualChorusLine').focus();return}if(!chorusCandidates.some(x=>normalizeChorusLine(x.text)===key))chorusCandidates.push({text:value,count:1});detectedChorusLines.add(key);$('manualChorusLine').value='';renderChorusManager();updateChorusManagerStatus();paint()});
 function extractYouTubeId(value){
  try{const u=new URL(value);if(u.hostname==='youtu.be')return u.pathname.slice(1).split('/')[0];if(u.hostname.endsWith('youtube.com')){if(u.pathname==='/watch')return u.searchParams.get('v');const m=u.pathname.match(/^\/(?:embed|shorts|live)\/([^/?]+)/);return m?.[1]||null}}catch(e){}return null;
 }
@@ -359,7 +379,7 @@ async function loadYouTubeSong(){
 $('youtubeLoad').onclick=loadYouTubeSong;
 $('youtubeUrl').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();loadYouTubeSong()}});
 $('detectChorus').onclick=()=>{if(!$('lyrics').value.trim()){setStatus('Importe ou cole a letra primeiro');$('lyrics').focus();return}applyChorusDetection($('lyrics').value)};
-$('lyrics').addEventListener('input',()=>{detectedChorusLines.clear();if($('chorusInfo'))$('chorusInfo').textContent='A letra foi alterada. Clique em Detectar refrão para atualizar o destaque.'});
+$('lyrics').addEventListener('input',()=>{detectedChorusLines.clear();chorusCandidates=[];renderChorusManager();if($('chorusInfo'))$('chorusInfo').textContent='A letra foi alterada. Clique em Detectar refrão para atualizar o destaque.'});
 
 let lyricsSearchRequest=0;
 const lyricsClientHeaders={'Lrclib-Client':'PAZ-SLIDES-STUDIO/1.0 (https://github.com/pazchurch099-png/paz-church-slides)'};
