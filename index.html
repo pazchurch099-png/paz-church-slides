@@ -181,33 +181,43 @@ function toggleWorkspaceMenu(event){
  setWorkspaceMenu(!expanded);
 }
 function activateWorkspace(name){
- const views={lyrics:pad,chorus:chorusPanel,style:stylePanel,church:churchPanel};
- if(!Object.prototype.hasOwnProperty.call(views,name)||!views[name])return;
- Object.entries(views).forEach(([key,node])=>{
+ const targets={
+  lyrics:document.querySelector('.left .pad'),
+  chorus:document.getElementById('panel-chorus'),
+  style:document.getElementById('workspace-style'),
+  church:document.getElementById('panel-church')
+ };
+ const selected=targets[name];
+ if(!selected){console.error('Aba não encontrada:',name);return}
+ Object.entries(targets).forEach(([key,node])=>{
   if(!node)return;
-  const selected=key===name;
-  node.hidden=!selected;
-  node.style.setProperty('display',selected?'block':'none','important');
-  node.classList.toggle('active',selected);
-  node.setAttribute('aria-hidden',String(!selected));
+  const show=key===name;
+  node.hidden=!show;
+  node.style.cssText += '';
+  node.style.setProperty('display',show?'block':'none','important');
+  node.classList.toggle('active',show);
+  node.setAttribute('aria-hidden',show?'false':'true');
  });
- workspaceMenuList?.querySelectorAll('[data-workspace]').forEach(button=>{
-  const selected=button.dataset.workspace===name;
-  button.classList.toggle('active',selected);
-  button.setAttribute('aria-current',selected?'page':'false');
+ document.querySelectorAll('#workspaceMenuList [data-workspace]').forEach(button=>{
+  const active=button.dataset.workspace===name;
+  button.classList.toggle('active',active);
+  button.setAttribute('aria-current',active?'page':'false');
  });
  setWorkspaceMenu(false);
 }
-window.selectWorkspace=function(event,name){if(event){event.preventDefault();event.stopPropagation()}activateWorkspace(name)};
-workspaceMenuList?.addEventListener('click',function(event){
- const button=event.target.closest('button[data-workspace]');
+window.activateWorkspace=activateWorkspace;
+window.selectWorkspace=function(event,name){
+ if(event){event.preventDefault();event.stopPropagation()}
+ activateWorkspace(name);
+};
+document.addEventListener('click',function(event){
+ const button=event.target.closest('#workspaceMenuList [data-workspace]');
  if(!button)return;
  event.preventDefault();
  event.stopPropagation();
  activateWorkspace(button.dataset.workspace);
-});
-document.addEventListener('click',e=>{if(workspaceMenu&&!workspaceMenu.contains(e.target))setWorkspaceMenu(false)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')setWorkspaceMenu(false)});
+},true);
+
 $('goTextPanel')?.addEventListener('click',()=>activateWorkspace('style'));
 activateWorkspace('lyrics');
 document.querySelectorAll('.step').forEach(x=>x.onclick=()=>{document.querySelectorAll('.step').forEach(s=>s.classList.toggle('active',s===x));if(x.dataset.step==='visual')activateWorkspace('style');if(x.dataset.step==='lyrics')$('lyrics').focus();if(x.dataset.step==='export')exportMenu()});
