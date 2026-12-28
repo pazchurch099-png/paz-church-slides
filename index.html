@@ -166,7 +166,7 @@ const workspaceMenu=$('workspaceMenu'),workspaceMenuToggle=$('workspaceMenuToggl
 const oldRight=document.querySelector('.right');
 const oldTabs=oldRight?.querySelector('.tabs');
 const themePanel=$('panel-theme'),chorusPanel=$('panel-chorus'),backgroundPanel=$('panel-background'),textPanel=$('panel-text'),churchPanel=$('panel-church');
-const pad=$('.left .pad'),leftPanel=$('.left');
+const pad=document.querySelector('.left .pad'),leftPanel=document.querySelector('.left');
 const stylePanel=document.createElement('div');stylePanel.className='right-content';stylePanel.id='workspace-style';stylePanel.innerHTML='<div class="section-title">Fontes e fundos</div><p class="section-desc">Escolha temas, fontes, personalize a letra e aplique fundos. A prévia ao lado acompanha cada alteração.</p>';
 oldTabs?.remove();
 [themePanel,backgroundPanel,textPanel].forEach(panel=>{if(panel){panel.classList.add('active');panel.hidden=false;stylePanel.append(panel)}});
@@ -194,7 +194,6 @@ function activateWorkspace(name){
   if(!node)return;
   const show=key===name;
   node.hidden=!show;
-  node.style.cssText += '';
   node.style.setProperty('display',show?'block':'none','important');
   node.classList.toggle('active',show);
   node.setAttribute('aria-hidden',show?'false':'true');
