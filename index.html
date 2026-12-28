@@ -191,7 +191,8 @@ $('movement').onchange=e=>{$('screen').dataset.motion=e.target.value;$('screen')
 $('backgroundFile').onchange=e=>{let f=e.target.files[0];if(!f)return;if(mediaUrl)URL.revokeObjectURL(mediaUrl);mediaUrl=URL.createObjectURL(f);mediaType=f.type.startsWith('video')?'video':'image';let old=$('screen').querySelector('img,video');if(old)old.remove();let m=document.createElement(mediaType);m.src=mediaUrl;if(mediaType==='video'){m.autoplay=true;m.loop=true;m.muted=true;m.playsInline=true}$('screen').prepend(m)};
 $('removeBg').onclick=()=>{let old=$('screen').querySelector('img,video');if(old)old.remove();if(mediaUrl)URL.revokeObjectURL(mediaUrl);mediaUrl=null};
 [['position','position'],['align','align'],['font','font'],['animation','animation'],['flowOrder','flowOrder'],['flowDirection','flowDirection']].forEach(([id,k])=>$(id).onchange=e=>{opts[k]=e.target.value;storeSceneStyle();paint()});
-$('wordSelect').onchange=e=>{selectedWord=+e.target.value;paint()};\n$('wordFont').onchange=e=>{if(selectedWord<0)return;opts.wordStyles={...(opts.wordStyles||{})};if(e.target.value)opts.wordStyles[selectedWord]={...(opts.wordStyles[selectedWord]||{}),font:e.target.value};else{delete opts.wordStyles[selectedWord];}storeSceneStyle();paint()};
+$('wordSelect').onchange=e=>{selectedWord=+e.target.value;paint()};
+$('wordFont').onchange=e=>{if(selectedWord<0)return;opts.wordStyles={...(opts.wordStyles||{})};if(e.target.value)opts.wordStyles[selectedWord]={...(opts.wordStyles[selectedWord]||{}),font:e.target.value};else{delete opts.wordStyles[selectedWord];}storeSceneStyle();paint()};
 $('wordX').oninput=e=>{if(selectedWord<0)return;opts.wordPositions[selectedWord]={...(opts.wordPositions[selectedWord]||{x:0,y:0}),x:+e.target.value};$('wordXVal').textContent=e.target.value;storeSceneStyle();paint()};
 $('wordY').oninput=e=>{if(selectedWord<0)return;opts.wordPositions[selectedWord]={...(opts.wordPositions[selectedWord]||{x:0,y:0}),y:+e.target.value};$('wordYVal').textContent=e.target.value;storeSceneStyle();paint()};
 $('resetWordPosition').onclick=()=>{if(selectedWord<0)return;delete opts.wordPositions[selectedWord];storeSceneStyle();paint()};
@@ -233,9 +234,9 @@ async function exportPowerPoint(list){
    const bg=uploadedBackground||canvasBackgroundData(sceneTheme,style.dark),imageBytes=pxBytes(bg),imageName='bg'+(i+1)+'.png';add('ppt/media/'+imageName,imageBytes);
    const font=esc(style.font||'Arial'),fontSize=Math.max(1200,Math.min(7200,Math.round(Number(style.size||54)*50))),baseColor=String(style.color||'#FFFFFF').replace('#','').toUpperCase(),hiColor=String(style.highlightColor||'#FF8A5B').replace('#','').toUpperCase(),highlight=String(style.highlight||'').trim().toLocaleLowerCase('pt-BR');
    const align=style.align==='left'?'l':style.align==='right'?'r':'ctr',pos=style.position||'center',y=pos==='top'?450000:pos==='bottom'?4900000:1500000,h=pos==='center'?3800000:1400000;
-   const paragraphs=String(scene.text||'').split(/\r?\n/).map(line=>{
+   let wordRunIndex=0;const paragraphs=String(scene.text||'').split(/\r?\n/).map(line=>{
     const pieces=line.split(/(\s+)/).filter(Boolean);
-    let wordRunIndex=0;const runs=pieces.map(piece=>{
+    const runs=pieces.map(piece=>{
      if(/^\s+$/.test(piece))return '<a:r><a:rPr lang="pt-BR" sz="'+fontSize+'" b="1"><a:solidFill><a:srgbClr val="'+baseColor+'"/></a:solidFill><a:latin typeface="'+font+'"/></a:rPr><a:t xml:space="preserve">'+esc(piece)+'</a:t></a:r>';
      const clean=piece.toLocaleLowerCase('pt-BR').replace(/[^\p{L}\p{N}]/gu,'');
      const isHighlight=highlight&&clean===highlight,clr=isHighlight?hiColor:baseColor;
