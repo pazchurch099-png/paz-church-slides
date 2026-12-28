@@ -67,7 +67,7 @@
 @media(prefers-reduced-motion:reduce){.screen .anim,.screen .anim:before,.screen .anim:after,.screen .ambient-orb,.screen .ambient-grid,.swatch:after{animation:none!important}}
 </style></head>
 <body><div class="app">
-<header class="top"><div class="brand"><div class="workspace-menu" id="workspaceMenu"><button class="workspace-menu-button" id="workspaceMenuToggle" type="button" aria-label="Abrir menu de abas" aria-expanded="false" title="Menu de abas" onclick="toggleWorkspaceMenu(event)">☰</button><div class="workspace-menu-list" id="workspaceMenuList"><button type="button" data-workspace="lyrics" class="active">♫ Letras e música</button><button type="button" data-workspace="chorus">✦ Refrão</button><button type="button" data-workspace="style">Aa Fontes e fundos</button><button type="button" data-workspace="church">⌂ Igreja</button></div></div><div class="brand-name">EDITOR DE LETRAS</div></div>
+<header class="top"><div class="brand"><div class="workspace-menu" id="workspaceMenu"><button class="workspace-menu-button" id="workspaceMenuToggle" type="button" aria-label="Abrir menu de abas" aria-expanded="false" title="Menu de abas" onclick="toggleWorkspaceMenu(event)">☰</button><div class="workspace-menu-list" id="workspaceMenuList"><button type="button" data-workspace="lyrics" class="active" onclick="selectWorkspace(event,'lyrics')">♫ Letras e música</button><button type="button" data-workspace="chorus" onclick="selectWorkspace(event,'chorus')">✦ Refrão</button><button type="button" data-workspace="style" onclick="selectWorkspace(event,'style')">Aa Fontes e fundos</button><button type="button" data-workspace="church" onclick="selectWorkspace(event,'church')">⌂ Igreja</button></div></div><div class="brand-name">EDITOR DE LETRAS</div></div>
 <nav class="steps"><button class="step active" data-step="lyrics"><b>1</b> Letra</button><button class="step" data-step="visual"><b>2</b> Visual</button><button class="step" data-step="export"><b>3</b> Exportar</button></nav>
 <div class="top-actions"><button class="top-btn hide-mobile" id="bible">▤ Bíblia</button><button class="top-btn hide-mobile" id="live">◉ Ao vivo</button><button class="top-btn hide-mobile" id="cult">▦ Telas do culto</button><button class="top-btn" id="save">Salvar</button><button class="top-btn primary" id="export">Exportar ↗</button></div></header>
 <main class="layout">
@@ -187,7 +187,7 @@ function activateWorkspace(name){
  workspaceMenuList?.querySelectorAll('[data-workspace]').forEach(b=>b.classList.toggle('active',b.dataset.workspace===name));
  setWorkspaceMenu(false);
 }
-workspaceMenuList?.addEventListener('click',e=>{const button=e.target.closest('[data-workspace]');if(button){e.preventDefault();e.stopPropagation();activateWorkspace(button.dataset.workspace)}});
+window.selectWorkspace=function(event,name){if(event){event.preventDefault();event.stopPropagation()}activateWorkspace(name)};
 document.addEventListener('click',e=>{if(workspaceMenu&&!workspaceMenu.contains(e.target))setWorkspaceMenu(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')setWorkspaceMenu(false)});
 $('goTextPanel')?.addEventListener('click',()=>activateWorkspace('style'));
