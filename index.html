@@ -172,6 +172,7 @@ oldTabs?.remove();
 [themePanel,backgroundPanel,textPanel].forEach(panel=>{if(panel){panel.classList.add('active');panel.hidden=false;stylePanel.append(panel)}});
 [chorusPanel,churchPanel].forEach(panel=>{if(panel){panel.hidden=true;panel.classList.remove('active')}});
 if(oldRight){oldRight.append(stylePanel,chorusPanel,churchPanel);leftPanel.append(oldRight)}
+const libraryPanel=document.createElement('div');libraryPanel.className='right-content';libraryPanel.id='workspace-library';libraryPanel.hidden=true;libraryPanel.style.display='none';libraryPanel.innerHTML='<div class="section-title">🧰 Baú de músicas</div><p class="section-desc">Guarde letras, cenas, fontes, cores, refrões e personalizações neste navegador.</p><div class="control-group"><label class="label">NOME DA MÚSICA</label><input class="field" id="vaultSongName" placeholder="Ex.: Senhor, tu és bom"><button class="btn orange full" id="vaultSave" type="button">＋ Guardar música no baú</button></div><div class="divider"></div><b>Minhas músicas guardadas</b><span class="subtle" id="vaultCount">0 músicas</span><div id="vaultList" style="margin-top:10px"></div><p class="muted-note">O baú é deste navegador. Áudios e vídeos enviados não são guardados, apenas letras e configurações.</p>';leftPanel.append(libraryPanel);
 function setWorkspaceMenu(open){
  if(!workspaceMenu||!workspaceMenuToggle)return;
  workspaceMenuToggle.setAttribute('aria-expanded',open?'true':'false');
@@ -364,10 +365,10 @@ async function exportVideo(list){
 
 let chorusStyle={font:'inherit',size:54,color:'#ffffff',bg:'#12366b',contrast:'none',effectColor:'#ffffff',symbol:'',symbolColor:'#f4d27a'};
 try{const saved=JSON.parse(localStorage.getItem('pazChorusStyle')||'null');if(saved)chorusStyle={...chorusStyle,...saved}}catch(e){}
-function applyChorusStyle(){const fields={chorusFont:'font',chorusColor:'color',chorusBg:'bg',chorusContrast:'contrast',chorusEffectColor:'effectColor',chorusSymbol:'symbol',chorusSymbolColor:'symbolColor'};Object.entries(fields).forEach(([id,key])=>{const el=$(id);if(el)el.value=chorusStyle[key]});}
+function applyChorusStyle(){const fields={chorusFont:'font',chorusColor:'color',chorusBg:'bg',chorusContrast:'contrast',chorusEffectColor:'effectColor',chorusSymbol:'symbol',chorusSymbolColor:'symbolColor',chorusSize:'size'};Object.entries(fields).forEach(([id,key])=>{const el=$(id);if(el)el.value=chorusStyle[key]});}
 function saveChorusStyle(){const fields={chorusFont:'font',chorusColor:'color',chorusBg:'bg',chorusContrast:'contrast',chorusEffectColor:'effectColor',chorusSymbol:'symbol',chorusSymbolColor:'symbolColor'};Object.entries(fields).forEach(([id,key])=>{const el=$(id);if(el)chorusStyle[key]=el.value});try{localStorage.setItem('pazChorusStyle',JSON.stringify(chorusStyle))}catch(e){};paint();}
-['chorusFont','chorusColor','chorusBg','chorusContrast','chorusEffectColor','chorusSymbol','chorusSymbolColor'].forEach(id=>$(id)?.addEventListener('input',saveChorusStyle));
-applyChorusStyle();
+['chorusFont','chorusColor','chorusBg','chorusContrast','chorusEffectColor','chorusSymbol','chorusSymbolColor','chorusSize'].forEach(id=>$(id)?.addEventListener('input',saveChorusStyle));
+applyChorusStyle();$('chorusSize').value=chorusStyle.size;$('chorusSizeVal').textContent=chorusStyle.size+' px';
 let detectedChorusLines=new Set();
 function normalizeChorusLine(value){return String(value||'').toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim()}
 function findRepeatedChorusLines(value){
