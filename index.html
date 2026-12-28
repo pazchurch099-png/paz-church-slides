@@ -73,6 +73,7 @@
 <main class="layout">
 <section class="panel left"><div class="panel-head"><strong>Letra e cenas</strong><span class="subtle" id="songStatus">Nova música</span></div><div class="pad">
 <label class="label">BUSCAR LETRA <span>⌕</span></label><div class="row"><input class="field" id="searchSong" placeholder="Nome da música ou artista"><button class="btn" id="searchBtn">Buscar</button></div>
+<div id="lyricsSearchResults" style="display:none;margin-top:9px;max-height:230px;overflow:auto;background:#14151a;border:1px solid #34353e;border-radius:10px;padding:8px"></div>
 <label class="label" for="lyrics">COLE OU DIGITE A LETRA</label><textarea class="field" id="lyrics" placeholder="Cole aqui a letra do louvor...&#10;&#10;Separe as estrofes com uma linha em branco."></textarea>
 <button class="btn orange full" id="generate" style="margin-top:9px">✦ Gerar cenas</button>
 <label class="check"><input type="checkbox" id="dedupe" checked> Remover linhas repetidas seguidas</label><label class="check"><input type="checkbox" id="vocal"> Ignorar vocalizações (oh, ah, uh)</label>
@@ -190,7 +191,54 @@ $('save').onclick=()=>{localStorage.setItem('editor-scenes',JSON.stringify({scen
 function exportMenu(){let mode=prompt('Exportar: 1 vídeo completo · 2 cena atual · 3 fundos · 4 cenas individuais','1');if(mode==='1')exportVideo(scenes);else if(mode==='2')exportVideo([scenes[current]]);else if(mode==='3')exportVideo(scenes.map(s=>({...s,text:''})));else if(mode==='4')alert('Use a opção de exportar vídeo completo ou cena atual. A exportação individual será adicionada na próxima etapa.')};
 $('export').onclick=exportMenu;
 async function exportVideo(list){if(!list?.length){alert('Gere as cenas primeiro.');return}if(!window.MediaRecorder){alert('Seu navegador não oferece gravação de vídeo. Tente no Chrome atualizado.');return}const canvas=document.createElement('canvas');canvas.width=1920;canvas.height=1080;const ctx=canvas.getContext('2d');const stream=canvas.captureStream(30);if(audioPlayer&&audioPlayer.captureStream){try{const audioStream=audioPlayer.captureStream();audioStream.getAudioTracks().forEach(t=>stream.addTrack(t))}catch(e){}}const mime=MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':'video/webm';let rec;try{rec=new MediaRecorder(stream,{mimeType:mime})}catch(e){alert('Não foi possível iniciar a exportação neste navegador.');return}let chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onstop=()=>{const a=document.createElement('a');const url=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));a.href=url;a.download='paz-slides-apresentacao.webm';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)};const palettes={reis:['#a95c3d','#17151b'],mediador:['#314d6a','#101a2b'],verao:['#ff9a3b','#321c51'],vinho:['#7b2348','#250e20'],cyber:['#1b8e9d','#080d1d'],capela:['#a68a58','#111313'],magma:['#ff6b38','#090c14'],pincel:['#a94c24','#1a1112'],grade:['#347ab2','#071529'],interface:['#8060c5','#17132c'],nevoa:['#879da9','#334c62'],alvorada:['#a77c91','#473c68'],grafite:['#30323a','#121318'],anel:['#8c3b29','#1a1115'],seda:['#155b93','#061c3a'],ondas:['#0873a0','#03182e'],prisma:['#493b72','#152a4a'],pontilhado:['#202637','#0b101a'],luz:['#3c9cdd','#071326'],capsulas:['#153c62','#081c34'],manchas:['#e78c59','#11151c'],grao:['#8b6c5a','#12141b'],fluxo:['#54406f','#102a45'],pontos:['#202637','#0b101a'],canto:['#473c2b','#101722'],montanhas:['#879da9','#334c62'],cortina:['#b27b38','#342014'],mira:['#401b27','#130d18'],estrela:['#362b5c','#101020'],feixes:['#1b3152','#101b32']};const palette=palettes[theme]||['#243c5c','#101722'];let sceneIndex=0,sceneStart=performance.now();const transition=$('sceneTransition')?.value||'fade';const draw=now=>{if(sceneIndex>=list.length){rec.stop();return}const scene=list[sceneIndex],elapsed=(now-sceneStart)/1000,dur=Math.max(1,Number(scene.duration)||duration),fade=transition==='cut'?1:Math.min(1,elapsed/.55);ctx.clearRect(0,0,1920,1080);let grad=ctx.createLinearGradient(0,0,1920,1080);grad.addColorStop(0,palette[0]);grad.addColorStop(1,palette[1]);ctx.fillStyle=grad;ctx.fillRect(0,0,1920,1080);const t=now/1000;let glow=ctx.createRadialGradient(500+Math.sin(t*.22)*180,260+Math.cos(t*.18)*100,10,900,500,1050);glow.addColorStop(0,'rgba(255,255,255,.13)');glow.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=glow;ctx.fillRect(0,0,1920,1080);if(theme==='grade'||theme==='pontilhado'||theme==='pontos'){ctx.strokeStyle='rgba(160,210,255,.12)';ctx.lineWidth=1;for(let x=0;x<1920;x+=70){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,1080);ctx.stroke()}for(let y=0;y<1080;y+=70){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(1920,y);ctx.stroke()}}ctx.fillStyle='rgba(0,0,0,'+(opts.dark/100)+')';ctx.fillRect(0,0,1920,1080);ctx.save();ctx.globalAlpha=fade;ctx.fillStyle=opts.color;ctx.textAlign=opts.align;ctx.textBaseline='middle';ctx.font='800 '+Math.round(opts.size*1.45)+'px '+opts.font+', sans-serif';ctx.shadowColor='rgba(0,0,0,.75)';ctx.shadowBlur=24;const lines=(scene.text||'').split('\n');const lineH=opts.size*1.8;let y=opts.position==='top'?150:opts.position==='bottom'?1080-150-(lines.length-1)*lineH:540-(lines.length-1)*lineH/2;const x=opts.align==='left'?180:opts.align==='right'?1740:960;lines.forEach((line,j)=>ctx.fillText(line,x,y+j*lineH,1560));ctx.restore();if(elapsed>=dur){sceneIndex++;sceneStart=now}requestAnimationFrame(draw)};rec.start();if(audioPlayer&&$('syncAudio').checked){audioPlayer.currentTime=0;audioPlayer.play().catch(()=>{})}requestAnimationFrame(draw)}
-$('searchBtn').onclick=()=>{alert('A busca automática de letras depende de uma fonte de letras conectada. Você pode colar a letra na caixa ao lado.');};
+let lyricsSearchRequest=0;
+const lyricsClientHeaders={'Lrclib-Client':'PAZ-SLIDES-STUDIO/1.0 (https://github.com/pazchurch099-png/paz-church-slides)'};
+function closeLyricsResults(){const box=$('lyricsSearchResults');box.style.display='none';box.innerHTML=''}
+function syncedToPlain(value){return String(value||'').replace(/^\\[\\d{2}:\\d{2}(?:\\.\\d{1,3})?\\]\\s?/gm,'').replace(/\\r/g,'').trim()}
+function showLyricsResults(items){
+ const box=$('lyricsSearchResults');box.innerHTML='';box.style.display='block';
+ if(!items.length){box.textContent='Nenhuma música encontrada no LRCLIB. Tente outro nome ou artista.';return}
+ const heading=document.createElement('div');heading.textContent='RESULTADOS · LRCLIB';heading.style.cssText='font-size:9px;font-weight:800;letter-spacing:.7px;color:#ff986f;margin:2px 3px 7px';box.append(heading);
+ items.slice(0,10).forEach(item=>{
+  const b=document.createElement('button');b.type='button';b.className='btn';b.style.cssText='display:block;width:100%;text-align:left;margin:5px 0;padding:9px 10px';
+  const title=document.createElement('strong');title.textContent=item.trackName||item.name||'Música sem título';title.style.cssText='display:block;font-size:11px;color:#fff';
+  const meta=document.createElement('span');meta.textContent=(item.artistName||'Artista desconhecido')+(item.albumName?' · '+item.albumName:'')+(item.instrumental?' · instrumental':'');meta.style.cssText='display:block;font-size:9px;color:#a7a8b1;margin-top:3px';
+  const available=item.plainLyrics||item.syncedLyrics;
+  if(!available||item.instrumental){b.disabled=true;b.style.opacity='.45';meta.textContent+=' · letra indisponível'}
+  b.append(title,meta);
+  b.onclick=()=>{
+   const lyrics=item.plainLyrics||syncedToPlain(item.syncedLyrics);
+   if(!lyrics){setStatus('Letra indisponível');return}
+   $('lyrics').value=lyrics;
+   $('searchSong').value=[item.trackName,item.artistName].filter(Boolean).join(' — ');
+   setStatus('Letra importada · LRCLIB');
+   closeLyricsResults();
+   $('lyrics').focus();
+  };
+  box.append(b);
+ });
+}
+async function searchLyrics(){
+ const query=$('searchSong').value.trim();
+ if(!query){setStatus('Digite o nome da música');$('searchSong').focus();return}
+ const request=++lyricsSearchRequest,button=$('searchBtn');button.disabled=true;button.textContent='Buscando…';setStatus('Buscando letra…');closeLyricsResults();
+ try{
+  const response=await fetch('https://lrclib.net/api/search?q='+encodeURIComponent(query),{headers:lyricsClientHeaders});
+  if(response.status===429){const wait=response.headers.get('Retry-After');throw new Error('Limite de buscas atingido. Aguarde '+(wait?wait+' segundos':'um pouco')+' e tente novamente.')}
+  if(!response.ok)throw new Error('O serviço de letras respondeu com erro ('+response.status+'). Tente novamente.');
+  const data=await response.json();
+  if(request!==lyricsSearchRequest)return;
+  showLyricsResults(Array.isArray(data)?data:[]);
+  setStatus(Array.isArray(data)&&data.length?'Escolha uma versão da música':'Nenhum resultado');
+ }catch(error){
+  if(request!==lyricsSearchRequest)return;
+  const box=$('lyricsSearchResults');box.style.display='block';box.textContent=error.message||'Não foi possível buscar agora. Verifique sua conexão e tente novamente.';
+  setStatus('Falha na busca');
+ }finally{if(request===lyricsSearchRequest){button.disabled=false;button.textContent='Buscar'}}
+}
+$('searchBtn').onclick=searchLyrics;
+$('searchSong').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();searchLyrics()}});
+
 $('audio').onchange=e=>{let f=e.target.files[0];if(!f)return;if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=URL.createObjectURL(f);audioPlayer=new Audio(audioUrl);audioPlayer.preload='auto';audioPlayer.onloadedmetadata=()=>{$('audioInfo').textContent='Áudio carregado · '+Math.floor(audioPlayer.duration/60)+' min '+Math.round(audioPlayer.duration%60)+' s · pronto para sincronizar';};audioPlayer.onended=()=>{$('audioPlay').textContent='▶ Ouvir música'};audioPlayer.onerror=()=>{$('audioInfo').textContent='Não foi possível ler este arquivo de áudio.'}};$('audioPlay').onclick=()=>{if(!audioPlayer){alert('Adicione uma faixa de áudio primeiro.');return}audioPlayer.play().catch(()=>alert('Toque novamente para iniciar o áudio.'));$('audioPlay').textContent='Ⅱ Música tocando'};$('audioStop').onclick=()=>{if(audioPlayer){audioPlayer.pause();audioPlayer.currentTime=0}$('audioPlay').textContent='▶ Ouvir música'};if($('syncAudio'))$('syncAudio').onchange=()=>{if(!$('syncAudio').checked&&audioPlayer)audioPlayer.pause()};
 $('bible').onclick=()=>alert('Bíblia: painel de consulta e seleção de versículos.');$('live').onclick=()=>alert('Projeção ao vivo: conecte uma tela ou use a apresentação em tela cheia.');$('cult').onclick=()=>alert('Telas do culto: contagem regressiva, vinheta, avisos e QR Code PIX.');
 $('saveChurch').onclick=()=>{localStorage.setItem('church-defaults',JSON.stringify({logoPosition:$('logoPosition').value,defaultTheme:$('defaultTheme').value}));alert('Preferências da igreja salvas neste dispositivo.')};
