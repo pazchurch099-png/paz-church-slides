@@ -495,4 +495,44 @@ renderThemes();$('themeSearch').addEventListener('input',e=>{let q=e.target.valu
 </script>
 <style>@keyframes blurIn{from{opacity:0;filter:blur(18px);transform:scale(.98)}to{opacity:1;filter:blur(0);transform:scale(1)}}@keyframes wordIn{from{opacity:0;letter-spacing:10px;filter:blur(8px)}to{opacity:1;letter-spacing:normal;filter:blur(0)}}@keyframes typeIn{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}@keyframes shuffleIn{from{opacity:0;filter:blur(8px);transform:translateY(8px)}to{opacity:1;filter:blur(0);transform:translateY(0)}}@keyframes slowDrift{to{filter:hue-rotate(12deg);transform:scale(1.04)}}</style>
 <style>@keyframes lyricGlow{0%{opacity:0;filter:blur(12px);text-shadow:0 0 0 transparent;transform:scale(.98)}55%{opacity:1;filter:blur(0);text-shadow:0 0 26px var(--word-highlight);transform:scale(1.015)}100%{opacity:1;filter:blur(0);text-shadow:0 3px 20px #000c;transform:scale(1)}}</style>
+
+<style id="mobile-layout-fix">
+/* Ajuste responsivo: mantém o layout de desktop e reorganiza somente telas estreitas. */
+@media screen and (max-width: 760px) {
+  html, body { width:100%; min-width:0; overflow-x:hidden; }
+  .app { width:100%; min-width:0; }
+  .top { width:100%; min-width:0; }
+  .layout { display:flex !important; flex-direction:column !important; width:100%; min-width:0; padding:9px !important; gap:10px !important; }
+  .center, .left { width:100% !important; min-width:0 !important; max-width:100% !important; }
+  .center { order:0 !important; position:relative !important; inset:auto !important; max-height:none !important; }
+  .left { order:1 !important; max-height:none !important; overflow:visible !important; }
+  .left .pad, .left .right-content { width:100%; max-height:none !important; overflow:visible !important; }
+  .left .right-content { padding:13px !important; }
+  .workspace-menu { position:relative; z-index:100; }
+  .workspace-menu-list { position:absolute; left:0; right:auto; max-width:calc(100vw - 30px); }
+  .preview-panel { min-height:0 !important; }
+  .screen-wrap { width:100%; min-height:0 !important; padding:5px !important; }
+  .screen { width:100% !important; max-width:100% !important; }
+  .preview-head { align-items:flex-start; gap:8px; flex-wrap:wrap; }
+  .preview-actions { width:100%; gap:5px; }
+  .preview-actions button { flex:1 1 auto; }
+  .row { flex-wrap:wrap; }
+  .row > * { min-width:0; }
+  .small-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .theme-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+  .guide-grid { grid-template-columns:1fr !important; }
+  .clips { max-width:100%; }
+  input, textarea, select, button { max-width:100%; }
+}
+@media screen and (max-width: 420px) {
+  .top { padding:8px !important; gap:7px; }
+  .brand-name { font-size:10px !important; }
+  .top-actions { gap:4px; }
+  .top-actions .top-btn { padding:7px 8px !important; }
+  .step { padding:7px 8px !important; font-size:10px !important; }
+  .preview-panel { padding:7px !important; }
+  .screen .lyric { font-size:clamp(16px,5.6vw,25px) !important; }
+  .left .pad, .left .right-content { padding:10px !important; }
+}
+</style>
 </body></html>
