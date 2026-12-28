@@ -377,6 +377,49 @@ function findRepeatedChorusLines(value){
  return new Set([...counts.entries()].filter(([,count])=>count>=2).map(([key])=>key));
 }
 let chorusCandidates=[];
+
+const VAULT_KEY='paz-song-vault';
+function readSongVault(){try{const v=JSON.parse(localStorage.getItem(VAULT_KEY)||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}}
+function renderSongVault(){
+ const box=$('vaultList');if(!box)return;const items=readSongVault();$('vaultCount').textContent=items.length+' música(s)';box.innerHTML='';
+ if(!items.length){box.innerHTML='<div class="empty">Seu baú ainda está vazio. Crie uma música e guarde aqui.</div>';return}
+ items.forEach(item=>{
+  const card=document.createElement('div');card.className='control-group';card.style.margin='8px 0';
+  const title=document.createElement('b');title.textContent=item.name||'Música sem título';
+  const meta=document.createElement('div');meta.className='muted-note';meta.textContent=(item.data?.scenes?.length||0)+' cenas · '+new Date(item.updatedAt||Date.now()).toLocaleDateString('pt-BR');
+  const actions=document.createElement('div');actions.className='row';actions.style.marginTop='8px';
+  const load=document.createElement('button');load.className='btn';load.type='button';load.textContent='Abrir';load.onclick=()=>loadSongFromVault(item.id);
+  const rename=document.createElement('button');rename.className='btn';rename.type='button';rename.textContent='Renomear';rename.onclick=()=>{const n=prompt('Novo nome da música:',item.name);if(!n?.trim())return;const list=readSongVault(),entry=list.find(x=>x.id===item.id);if(entry){entry.name=n.trim();entry.updatedAt=Date.now();localStorage.setItem(VAULT_KEY,JSON.stringify(list));renderSongVault()}};
+  const remove=document.createElement('button');remove.className='btn';remove.type='button';remove.textContent='Excluir';remove.onclick=()=>{if(!confirm('Excluir esta música do baú?'))return;localStorage.setItem(VAULT_KEY,JSON.stringify(readSongVault().filter(x=>x.id!==item.id)));renderSongVault()};
+  actions.append(load,rename,remove);card.append(title,meta,actions);box.append(card);
+ });
+}
+function snapshotCurrentSong(){
+ storeSceneStyle();
+ return {scenes:JSON.parse(JSON.stringify(scenes)),current,theme,duration,opts:JSON.parse(JSON.stringify(opts)),lyrics:$('lyrics').value,transition:$('sceneTransition')?.value||'fade',chorusStyle:JSON.parse(JSON.stringify(chorusStyle)),detectedChorusLines:[...detectedChorusLines],youtubeUrl:$('youtubeUrl')?.value||''};
+}
+function saveSongToVault(){
+ const name=$('vaultSongName').value.trim()||$('searchSong').value.trim()||prompt('Qual é o nome desta música?','Minha música');
+ if(!name?.trim()){activateWorkspace('library');return}
+ const list=readSongVault();list.unshift({id:'song-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),name:name.trim(),updatedAt:Date.now(),data:snapshotCurrentSong()});
+ try{localStorage.setItem(VAULT_KEY,JSON.stringify(list));$('vaultSongName').value='';setStatus('Guardada no baú: '+name.trim());renderSongVault();activateWorkspace('library')}
+ catch(e){alert('Não foi possível guardar. O armazenamento do navegador pode estar cheio.')}
+}
+function loadSongFromVault(id){
+ const item=readSongVault().find(x=>x.id===id);if(!item?.data)return;const d=item.data;
+ scenes=JSON.parse(JSON.stringify(d.scenes||[]));current=Math.max(0,Math.min(Number(d.current)||0,Math.max(0,scenes.length-1)));theme=d.theme||'reis';duration=Number(d.duration)||5;
+ opts={...opts,...(d.opts||{}),wordPositions:{...(d.opts?.wordPositions||{})},wordStyles:{...(d.opts?.wordStyles||{})}};
+ $('lyrics').value=d.lyrics||'';$('searchSong').value=item.name;$('duration').value=duration;$('durationVal').textContent=duration+' s';
+ if($('sceneTransition'))$('sceneTransition').value=d.transition||'fade';if($('youtubeUrl'))$('youtubeUrl').value=d.youtubeUrl||'';
+ chorusStyle={...chorusStyle,...(d.chorusStyle||{})};try{localStorage.setItem('pazChorusStyle',JSON.stringify(chorusStyle))}catch(e){}
+ detectedChorusLines=new Set(d.detectedChorusLines||[]);chorusCandidates=[...detectedChorusLines].map(text=>({text,count:1}));
+ $('fontSize').value=opts.size||54;$('sizeVal').textContent=opts.size||54;$('font').value=opts.font||'Manrope';$('fontColor').value=opts.color||'#ffffff';$('highlightColor').value=opts.highlightColor||'#ff8a5b';
+ applyChorusStyle();$('chorusSize').value=chorusStyle.size||54;$('chorusSizeVal').textContent=(chorusStyle.size||54)+' px';
+ renderChorusManager();updateChorusManagerStatus();paint();setStatus('Aberta do baú: '+item.name);activateWorkspace('lyrics');
+}
+$('vaultSave').onclick=saveSongToVault;
+renderSongVault();
+
 function renderChorusManager(){
  const box=$('chorusManagerList');if(!box)return;box.innerHTML='';
  if(!chorusCandidates.length){box.innerHTML='<div class="empty">Nenhuma linha candidata. Clique em “Detectar novamente” ou adicione uma linha manualmente.</div>';return}
