@@ -26,6 +26,24 @@
 .screen[data-bg="cyber"] .anim:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 49.8%,#69e9ff44 50%,transparent 50.2%),linear-gradient(transparent 49.8%,#69e9ff33 50%,transparent 50.2%);background-size:70px 70px;mask-image:linear-gradient(transparent,#000,transparent);animation:scan 15s linear infinite}
 .screen[data-bg="magma"] .anim:before,.screen[data-bg="brusho"] .anim:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 40% 100%,#ff8a5233,transparent 55%);filter:blur(15px);animation:pulse 8s ease-in-out infinite}
 .screen[data-bg="dawn"] .anim:before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 25%,#fff4 50%,transparent 72%);transform:translateX(-100%);animation:scan 14s ease-in-out infinite}
+
+/* Camadas atmosféricas: movimento orgânico e discreto em todos os fundos */
+.screen .anim{overflow:hidden;opacity:1;background:radial-gradient(ellipse at 18% 22%,#ffffff12,transparent 36%),radial-gradient(ellipse at 82% 78%,#75bfff12,transparent 42%);background-size:150% 150%;animation:ambientBase 26s ease-in-out infinite alternate}
+.screen .ambient-orb{position:absolute;display:block;width:44%;aspect-ratio:1;border-radius:50%;filter:blur(38px);opacity:.26;mix-blend-mode:screen;will-change:transform}
+.screen .orb-one{left:-9%;top:12%;background:radial-gradient(circle,#fff1cf 0,transparent 68%);animation:orbFloatOne 23s ease-in-out infinite alternate}
+.screen .orb-two{right:-10%;bottom:-8%;background:radial-gradient(circle,#7bcaff 0,transparent 70%);animation:orbFloatTwo 29s ease-in-out infinite alternate}
+.screen .ambient-grid{position:absolute;inset:0;display:block;opacity:.11;background-image:linear-gradient(110deg,transparent 0 49.7%,#ffffff 50%,transparent 50.3%),linear-gradient(20deg,transparent 0 49.8%,#ffffff 50%,transparent 50.2%);background-size:130px 130px;mask-image:radial-gradient(ellipse at center,#000,transparent 78%);animation:gridDrift 34s linear infinite}
+.swatch:after{content:"";position:absolute;inset:-35%;background:linear-gradient(110deg,transparent 38%,#ffffff28 49%,transparent 60%);transform:translateX(-70%) rotate(8deg);animation:swatchSheen 9s ease-in-out infinite;pointer-events:none}
+@keyframes ambientBase{from{background-position:0% 30%}to{background-position:100% 70%}}
+@keyframes orbFloatOne{0%{transform:translate3d(0,0,0) scale(.92)}100%{transform:translate3d(34%,18%,0) scale(1.18)}}
+@keyframes orbFloatTwo{0%{transform:translate3d(0,0,0) scale(1.08)}100%{transform:translate3d(-28%,-22%,0) scale(.86)}}
+@keyframes gridDrift{to{background-position:130px 65px}}
+@keyframes swatchSheen{0%,35%{transform:translateX(-80%) rotate(8deg)}75%,100%{transform:translateX(80%) rotate(8deg)}}
+.screen[data-motion="slow"] .anim,.screen[data-motion="slow"] .anim:before,.screen[data-motion="slow"] .anim:after,.screen[data-motion="slow"] .ambient-orb,.screen[data-motion="slow"] .ambient-grid{animation-duration:42s!important}
+.screen[data-motion="slow"]{animation-duration:42s!important}
+.screen[data-motion="off"] .anim,.screen[data-motion="off"] .anim:before,.screen[data-motion="off"] .anim:after,.screen[data-motion="off"] .ambient-orb,.screen[data-motion="off"] .ambient-grid{animation:none!important}
+.screen[data-motion="off"]{animation:none!important}
+@media(prefers-reduced-motion:reduce){.screen .anim,.screen .anim:before,.screen .anim:after,.screen .ambient-orb,.screen .ambient-grid,.swatch:after{animation:none!important}}
 </style></head>
 <body><div class="app">
 <header class="top"><div class="brand"><div class="mark">L.</div><div class="brand-name">EDITOR DE LETRAS</div></div>
@@ -42,7 +60,7 @@
 <div class="divider"></div><div class="label">CENA SELECIONADA</div><textarea class="field" id="sceneText" style="min-height:78px" placeholder="Selecione uma cena para editar"></textarea>
 <div class="row" style="margin-top:8px"><button class="btn" id="newScene">＋ Criar</button><button class="btn" id="duplicate">Duplicar</button></div><div class="row" style="margin-top:7px"><button class="btn" id="split">Dividir</button><button class="btn" id="merge">Juntar próxima</button><button class="btn" id="delete">Excluir</button></div><button class="btn full" id="bgOnly" style="margin-top:7px">＋ Cena só de fundo</button>
 </div></section>
-<section class="center"><div class="panel preview-panel"><div class="preview-head"><div><strong>Prévia do vídeo</strong><div class="subtle" id="previewLabel">Visualização da cena selecionada</div></div><div class="preview-actions"><button class="tiny" id="prev">←</button><button class="tiny" id="play">▶</button><button class="tiny" id="next">→</button><button class="tiny" id="fullscreen">⛶</button></div></div><div class="screen-wrap"><div class="screen bg-rings" id="screen" data-bg="rings"><div class="anim"></div><div class="shade" id="shade"></div><div class="lyric" id="lyric">Sua letra aparecerá aqui</div></div></div><div class="preview-foot"><span id="timeLabel">00:00 / 00:00</span><span>16:9 · Prévia animada</span></div></div>
+<section class="center"><div class="panel preview-panel"><div class="preview-head"><div><strong>Prévia do vídeo</strong><div class="subtle" id="previewLabel">Visualização da cena selecionada</div></div><div class="preview-actions"><button class="tiny" id="prev">←</button><button class="tiny" id="play">▶</button><button class="tiny" id="next">→</button><button class="tiny" id="fullscreen">⛶</button></div></div><div class="screen-wrap"><div class="screen bg-rings" id="screen" data-bg="rings" data-motion="normal"><div class="anim"><i class="ambient-orb orb-one"></i><i class="ambient-orb orb-two"></i><i class="ambient-grid"></i></div><div class="shade" id="shade"></div><div class="lyric" id="lyric">Sua letra aparecerá aqui</div></div></div><div class="preview-foot"><span id="timeLabel">00:00 / 00:00</span><span>16:9 · Prévia animada</span></div></div>
 <div class="panel timeline"><div class="timeline-head"><strong>Linha do tempo</strong><span class="subtle" id="sceneCount">0 cenas</span></div><div class="clips" id="clips"><div class="empty">Gere cenas para montar sua linha do tempo.</div></div></div></section>
 <section class="panel right"><div class="tabs"><button class="tab active" data-panel="theme"><span>✧</span>Tema</button><button class="tab" data-panel="background"><span>▧</span>Fundo</button><button class="tab" data-panel="text"><span>Aa</span>Texto</button><button class="tab" data-panel="church"><span>⌂</span>Igreja</button></div>
 <div class="right-content active" id="panel-theme"><div class="section-title">Temas e composições</div><p class="section-desc">Cada tema combina fundo, tipografia, cor e animação da letra.</p><button class="btn orange full" id="surprise">✦ Surpreenda-me</button><input class="field" id="themeSearch" placeholder="Buscar tema..." style="margin-top:10px"><div class="filter-row"><button class="filter active">Todos</button><button class="filter">Escuros</button><button class="filter">Claros</button><button class="filter">Azuis</button><button class="filter">Quentes</button></div><div class="theme-grid" id="themes"></div></div>
@@ -111,7 +129,7 @@ $('fullscreen').onclick=()=>{let el=$('screen');if(el.requestFullscreen)el.reque
 $('surprise').onclick=()=>applyTheme(themes[Math.floor(Math.random()*themes.length)][0]);
 $('darken').oninput=e=>{opts.dark=+e.target.value;$('darkVal').textContent=opts.dark+'%';paint()};
 $('bgColor').oninput=e=>$('screen').style.background=e.target.value;
-$('movement').onchange=e=>$('screen').style.animation=e.target.value==='off'?'none':e.target.value==='slow'?'slowDrift 25s ease-in-out infinite alternate':'';
+$('movement').onchange=e=>{$('screen').dataset.motion=e.target.value;$('screen').style.animation='';};
 $('backgroundFile').onchange=e=>{let f=e.target.files[0];if(!f)return;if(mediaUrl)URL.revokeObjectURL(mediaUrl);mediaUrl=URL.createObjectURL(f);mediaType=f.type.startsWith('video')?'video':'image';let old=$('screen').querySelector('img,video');if(old)old.remove();let m=document.createElement(mediaType);m.src=mediaUrl;if(mediaType==='video'){m.autoplay=true;m.loop=true;m.muted=true;m.playsInline=true}$('screen').prepend(m)};
 $('removeBg').onclick=()=>{let old=$('screen').querySelector('img,video');if(old)old.remove();if(mediaUrl)URL.revokeObjectURL(mediaUrl);mediaUrl=null};
 [['position','position'],['align','align'],['font','font'],['animation','animation']].forEach(([id,k])=>$(id).onchange=e=>{opts[k]=e.target.value;paint()});
