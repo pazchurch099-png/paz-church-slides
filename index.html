@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101114">
 <title>Editor de letras e projeção</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#101114;--panel:#191a1f;--panel2:#202127;--line:#303139;--muted:#9697a1;--text:#f5f5f7;--orange:#ff713b;--orange2:#f05a2a;--radius:15px}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:13px 'DM Sans',sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer;color:inherit}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
@@ -17,7 +17,7 @@
 .small-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.muted-note{font-size:10px;color:#858690;line-height:1.5;margin-top:10px}
 .control-group{background:#202127;border:1px solid #34353e;border-radius:12px;padding:11px;margin:11px 0 13px}
 .control-group>b{font:750 11px Manrope;color:#f4f4f6;display:block;margin:0 0 8px}
-.lyric-word{display:inline-block;position:relative;white-space:pre;transform:translate(var(--word-x,0%),var(--word-y,0%));animation-duration:var(--word-duration,.8s);animation-delay:var(--word-delay,0s);animation-fill-mode:both;animation-timing-function:cubic-bezier(.2,.75,.25,1)}
+.lyric-word{display:inline-block;position:relative;white-space:pre;transform:translate(calc(var(--word-x,0)*1vw),calc(var(--word-y,0)*1vh));animation-duration:var(--word-duration,.8s);animation-delay:var(--word-delay,0s);animation-fill-mode:both;animation-timing-function:cubic-bezier(.2,.75,.25,1)}
 .lyric-word.selected-word{outline:1px dashed #ff9b72;outline-offset:4px;border-radius:3px;cursor:move}
 .lyric-word.highlighted-word{color:var(--word-highlight)!important}
 .screen .lyric{overflow:visible}
