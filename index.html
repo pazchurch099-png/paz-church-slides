@@ -304,9 +304,9 @@ async function exportVideo(list){
 }
 
 let detectedChorusLines=new Set();
-function normalizeChorusLine(value){return String(value||'').toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\\s+/g,' ').trim()}
+function normalizeChorusLine(value){return String(value||'').toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim()}
 function findRepeatedChorusLines(value){
- const lines=String(value||'').replace(/\\r/g,'').split('\\n').map(x=>x.trim()).filter(x=>normalizeChorusLine(x).split(' ').length>=3);
+ const lines=String(value||'').replace(/\r/g,'').split('\n').map(x=>x.trim()).filter(x=>normalizeChorusLine(x).split(' ').length>=3);
  const counts=new Map();lines.forEach(line=>{const key=normalizeChorusLine(line);counts.set(key,(counts.get(key)||0)+1)});
  return new Set([...counts.entries()].filter(([,count])=>count>=2).map(([key])=>key));
 }
@@ -323,7 +323,7 @@ function applyChorusDetection(source){
  paint();
 }
 function extractYouTubeId(value){
- try{const u=new URL(value);if(u.hostname==='youtu.be')return u.pathname.slice(1).split('/')[0];if(u.hostname.endsWith('youtube.com')){if(u.pathname==='/watch')return u.searchParams.get('v');const m=u.pathname.match(/^\\/(?:embed|shorts|live)\\/([^/?]+)/);return m?.[1]||null}}catch(e){}return null;
+ try{const u=new URL(value);if(u.hostname==='youtu.be')return u.pathname.slice(1).split('/')[0];if(u.hostname.endsWith('youtube.com')){if(u.pathname==='/watch')return u.searchParams.get('v');const m=u.pathname.match(/^\/(?:embed|shorts|live)\/([^/?]+)/);return m?.[1]||null}}catch(e){}return null;
 }
 async function loadYouTubeSong(){
  const raw=$('youtubeUrl').value.trim(),id=extractYouTubeId(raw),info=$('youtubeInfo'),button=$('youtubeLoad');
